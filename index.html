@@ -201,7 +201,7 @@ dialog::backdrop{background:rgba(15,23,42,.35);backdrop-filter:blur(3px);-webkit
 .ph-how .cap{width:34px}.ph-how b{color:var(--ink);font-size:14px}.ph-how .cap b{color:#fff;font-size:15px}
 .ph-tips{margin:0 0 14px;padding:0 0 0 18px;font-size:14px;color:var(--muted);display:grid;gap:3px}
 .ph-btns{display:flex;gap:8px;flex-wrap:wrap}.ph-btns .btn{flex:1 1 140px}
-#phResult .ph-btns .btn{flex:1 1 0;min-width:0;padding:0 10px}#phResult .ph-btns .primary{flex:1.3 1 0}
+#phResult .ph-btns .btn{flex:1 1 0;min-width:0;padding:0 10px}#phResult .ph-btns .btn.sq{flex:0 0 46px}#phResult .ph-btns .primary{flex:1.3 1 0}
 .ph-drop{margin-top:10px;border:2px dashed var(--line);border-radius:18px;padding:12px;text-align:center;font-size:13.5px;color:var(--muted)}
 .ph-drop.over{border-color:var(--accent);color:var(--accent)}
 .ph-view{position:relative;margin:0 0 12px;border-radius:18px;overflow:hidden;background:#111;line-height:0}
@@ -213,6 +213,13 @@ dialog::backdrop{background:rgba(15,23,42,.35);backdrop-filter:blur(3px);-webkit
 .ph-read button.doubt::after{content:'?';position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#ff8a00;color:#fff;font:800 13px/20px Manrope,sans-serif}
 .ph-read .cap b{font-size:17px}
 .ph-note{margin:10px 2px 14px;font-size:14px;color:var(--muted)}.ph-note.bad{color:#d43c2f}
+.ph-view.live video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.ph-view.live canvas{max-height:min(52dvh,460px)}
+.ph-meter{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin:-4px 0 0}
+.ph-meter i{display:block;height:100%;width:0;background:var(--accent);border-radius:4px;transition:width .25s linear}
+.ph-meter i.done{background:#2fb35a}
+#phLiveRead{min-height:52px}#phLiveRead .cap{width:36px}#phLiveRead .cap.doubt{outline:3px solid #ff8a00;outline-offset:1px;border-radius:50%}
+#phLiveBtn{flex-basis:100%}
 .ph-busy{padding:30px 0;text-align:center;color:var(--muted);font-weight:700}
 .wtabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
 .wtabs button{border:1px solid var(--line);background:var(--soft);border-radius:18px;padding:10px 12px;text-align:left;cursor:pointer;display:grid;gap:1px}
@@ -308,19 +315,30 @@ dialog::backdrop{background:rgba(15,23,42,.35);backdrop-filter:blur(3px);-webkit
 </div>
 
 <dialog id="photo" aria-labelledby="photot">
-  <div class="dhead"><h2 id="photot">Ler tampinhas pela foto</h2><button class="close" type="button" aria-label="Fechar" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dhead"><h2 id="photot">Ler as tampinhas</h2><button class="close" type="button" aria-label="Fechar" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="phStart">
     <div class="ph-how" id="phHow"></div>
     <ol class="ph-tips">
       <li>Monte o programa com as tampinhas em <b>fila, da esquerda para a direita</b>. Pode usar mais de uma linha.</li>
-      <li>Tire a foto <b>de cima</b>, com o <b>lado de cima do tabuleiro</b> no alto da foto.</li>
+      <li>Aponte a câmera <b>de cima</b>, com o <b>alto da folha</b> em cima da imagem. Na câmera ao vivo, segure firme uns 2 segundos: o código roda sozinho.</li>
       <li>Use um fundo liso e claro, com boa luz e sem sombra forte.</li>
     </ol>
     <div class="ph-btns">
+      <button id="phLiveBtn" class="btn primary" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/></svg><span>Câmera ao vivo</span></button>
       <button id="phCam" class="btn primary" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg><span>Tirar foto</span></button>
       <button id="phPick" class="btn" type="button">Escolher imagem</button>
     </div>
     <div class="ph-drop" id="phDrop">ou arraste uma foto para cá</div>
+  </div>
+  <div id="phLive" hidden>
+    <div class="ph-view live"><canvas id="phLiveCv" aria-label="Imagem da câmera com as tampinhas encontradas"></canvas><video id="phVid" playsinline muted autoplay></video></div>
+    <div class="ph-meter" aria-hidden="true"><i id="phMeter"></i></div>
+    <p class="ph-note" id="phLiveNote" aria-live="polite">Abrindo a câmera...</p>
+    <div class="ph-read" id="phLiveRead" aria-label="Tampinhas que a câmera está vendo"></div>
+    <div class="ph-btns" style="margin-top:14px">
+      <button id="phLiveStop" class="btn" type="button">Cancelar</button>
+      <button id="phLiveSnap" class="btn" type="button">Revisar</button>
+    </div>
   </div>
   <div id="phBusy" class="ph-busy" hidden>Lendo as tampinhas...</div>
   <div id="phResult" hidden>
@@ -329,6 +347,7 @@ dialog::backdrop{background:rgba(15,23,42,.35);backdrop-filter:blur(3px);-webkit
     <p class="ph-note" id="phNote"></p>
     <div class="ph-btns">
       <button id="phAgain" class="btn" type="button">Outra foto</button>
+      <button id="phRot" class="btn sq" type="button" aria-label="Girar a foto" title="Girar a foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
       <button id="phRun" class="btn primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg><span>Conferir</span></button>
     </div>
   </div>
@@ -1064,9 +1083,11 @@ const PH={caps:[],img:null,scale:1};
 function hsv(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;
   if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}
   return[h,mx?d/mx:0,mx/255]}
-// 1 azul, 2 vermelho, 3 amarelo
+// 1 azul, 2 vermelho, 3 amarelo, 4 verde (seta também: tampinhas improvisadas de EVA)
 function capClass(h,s,v){
-  if(s<.36||v<.16)return 0;
+  if(v<.16)return 0;
+  if(h>=80&&h<=175&&s>=.28)return 4;
+  if(s<.36)return 0;
   if(h>=190&&h<=258)return 1;
   if((h<=14||h>=332)&&v>.2)return 2;
   if(h>=37&&h<=70&&v>.28)return 3;
@@ -1117,8 +1138,9 @@ function readCaps(img){
     for(let y=bh-1;y>=0;y--)for(let x=bw-1;x>=0;x--){const j=y*bw+x;if(!d[j])continue;let v=d[j];
       if(x<bw-1)v=Math.min(v,d[j+1]+1);else v=Math.min(v,1);if(y<bh-1){v=Math.min(v,d[j+bw]+1);if(x<bw-1)v=Math.min(v,d[j+bw+1]+1.4);if(x>0)v=Math.min(v,d[j+bw-1]+1.4)}else v=Math.min(v,1);d[j]=v;if(v>dm)dm=v}
     // redondeza: distância máxima ao centro / raio do disco de mesma área (círculo = 1; retângulo com letras > 1,2)
-    const roundOf=(sel,P)=>{let sx=0,sy=0,c=0;for(let j=0;j<n;j++)if(sel(j)){sx+=j%bw;sy+=(j-j%bw)/bw;c++}if(!c)return 9;sx/=c;sy/=c;let m=0;
-      for(let j=0;j<n;j++)if(sel(j)){const e=(j%bw-sx)**2+((j-j%bw)/bw-sy)**2;if(e>m)m=e}return Math.sqrt(m)/Math.sqrt(c/Math.PI)};
+    // (raio = metade do tamanho da caixa: não depende do desenho, que pode abrir o anel da tampinha)
+    const roundOf=(sel,P)=>{let sx=0,sy=0,c=0,X0=1e9,Y0=1e9,X1=-1,Y1=-1;for(let j=0;j<n;j++)if(sel(j)){const x=j%bw,y=(j-x)/bw;sx+=x;sy+=y;c++;if(x<X0)X0=x;if(x>X1)X1=x;if(y<Y0)Y0=y;if(y>Y1)Y1=y}if(!c)return 9;sx/=c;sy/=c;let m=0;
+      for(let j=0;j<n;j++)if(sel(j)){const e=(j%bw-sx)**2+((j-j%bw)/bw-sy)**2;if(e>m)m=e}return Math.sqrt(m)/((X1-X0+Y1-Y0+2)/4)};
     if(dm<4){o.round=roundOf(j=>!out[j]);return[o]}
     const th=dm*.5,cl=new Int32Array(n).fill(-1),cores=[];
     for(let j=0;j<n;j++){if(d[j]<th||cl[j]>=0)continue;const c={sx:0,sy:0,n:0},q=[j];cl[j]=cores.length;
@@ -1129,7 +1151,10 @@ function readCaps(img){
     const part=new Int8Array(n).fill(-1);
     for(let j=0;j<n;j++){if(out[j])continue;const x=j%bw,y=(j-x)/bw;let b=0,bd=1e18;for(let i=0;i<K.length;i++){const e=(x-K[i].x)**2+(y-K[i].y)**2;if(e<bd){bd=e;b=i}}
       part[j]=b;if(!M[j])continue;const P=K[b];P.area++;if(x<P.x0)P.x0=x;if(x>P.x1)P.x1=x;if(y<P.y0)P.y0=y;if(y>P.y1)P.y1=y}
-    return K.map((P,i)=>({c:o.c,area:P.area,x0:P.x0+o.x0,y0:P.y0+o.y0,x1:P.x1+o.x0,y1:P.y1+o.y0,round:roundOf(j=>part[j]===i)})).filter(P=>P.area>0)};
+    const parts=K.map((P,i)=>({c:o.c,area:P.area,x0:P.x0+o.x0,y0:P.y0+o.y0,x1:P.x1+o.x0,y1:P.y1+o.y0,round:roundOf(j=>part[j]===i)})).filter(P=>P.area>0);
+    // só separa se cada pedaço parece uma tampinha inteira (uma seta grande de piloto pode cortar uma tampinha em duas metades)
+    if(parts.some(P=>{const a=(P.x1-P.x0+1)/(P.y1-P.y0+1);return a<.62||a>1.6})){o.round=roundOf(j=>!out[j]);return[o]}
+    return parts};
   let cand=[];comps.forEach((o,id)=>{if(o.area>=Math.max(60,N*.00025))cand.push(...splitComp(o,id))});
   // junta pedaços da mesma tampinha (o desenho pode cortar o anel)
   let merged=true;while(merged){merged=false;
@@ -1140,26 +1165,41 @@ function readCaps(img){
   cand=cand.filter(o=>{const w=o.x1-o.x0+1,h=o.y1-o.y0+1,ar=w/h,fill=o.area/(w*h);return ar>.55&&ar<1.8&&fill>.28&&fill<.95&&!(o.round>1.22)});
   if(cand.length){/* referência = maior tampinha que tem 'irmã' de tamanho parecido: ignora desenhos pequenos do mapa e manchas grandes isoladas */const ar=cand.map(o=>o.area).sort((a,b)=>b-a);let ref=ar[0];for(let i=0;i<ar.length-1;i++){if(ar[i+1]>=ar[i]*.55){ref=ar[i];break}}cand=cand.filter(o=>o.area>=ref*.42&&o.area<=ref*1.8)}
   const caps=cand.map(o=>{
-    const cx=(o.x0+o.x1)/2,cy=(o.y0+o.y1)/2,r=(o.x1-o.x0+o.y1-o.y0+2)/4,R2=(r*.8)**2,pts=[];
+    const cx=(o.x0+o.x1)/2,cy=(o.y0+o.y1)/2,r=(o.x1-o.x0+o.y1-o.y0+2)/4,R2=(r*.8)**2,pts=[],dk=[];
     // brilho típico da própria tampinha: o desenho é comparado com ele (funciona com luz fraca)
     const vs=[];for(let y=o.y0;y<=o.y1;y+=2)for(let x=o.x0;x<=o.x1;x+=2){const i=y*W+x;if(cls[i]===o.c)vs.push(HS[i*3+2])}
     vs.sort((a,b)=>a-b);const vc=vs.length?vs[vs.length>>1]:.6;
-    for(let y=Math.max(0,Math.floor(cy-r));y<=Math.min(H-1,Math.ceil(cy+r));y++)for(let x=Math.max(0,Math.floor(cx-r));x<=Math.min(W-1,Math.ceil(cx+r));x++){
-      if((x-cx)**2+(y-cy)**2>R2)continue;const i=y*W+x,s=HS[i*3+1],v=HS[i*3+2];
-      const sym=o.c===3?(v<vc*.58&&cls[i]!==3):(cls[i]!==o.c&&v>vc*.62&&s<.42);if(sym)pts.push(x,y)}
+    // contorno da própria cor da tampinha, linha a linha e coluna a coluna: o desenho tem que estar por dentro dele
+    // (assim sombra e frestas entre tampinhas encostadas não contam como desenho)
+    const hx0=Math.max(0,Math.floor(cx-r)),hy0=Math.max(0,Math.floor(cy-r)),hx1=Math.min(W-1,Math.ceil(cx+r)),hy1=Math.min(H-1,Math.ceil(cy+r)),hw=hx1-hx0+1,hh=hy1-hy0+1;
+    const rmn=new Int32Array(hh).fill(1e9),rmx=new Int32Array(hh).fill(-1),cmn=new Int32Array(hw).fill(1e9),cmx=new Int32Array(hw).fill(-1);
+    for(let y=hy0;y<=hy1;y++)for(let x=hx0;x<=hx1;x++)if(cls[y*W+x]===o.c){const a=y-hy0,b=x-hx0;if(x<rmn[a])rmn[a]=x;if(x>rmx[a])rmx[a]=x;if(y<cmn[b])cmn[b]=y;if(y>cmx[b])cmx[b]=y}
+    const inside=(x,y)=>x>rmn[y-hy0]&&x<rmx[y-hy0]&&y>cmn[x-hx0]&&y<cmx[x-hx0];
+    for(let y=hy0;y<=hy1;y++)for(let x=hx0;x<=hx1;x++){
+      if((x-cx)**2+(y-cy)**2>R2)continue;if(o.c!==3&&!inside(x,y))continue;const i=y*W+x,s=HS[i*3+1],v=HS[i*3+2];
+      if(o.c===3){if(v<vc*.58&&cls[i]!==3)pts.push(x,y)}
+      else{if(cls[i]!==o.c&&v>vc*.62&&s<.42)pts.push(x,y);else if(cls[i]!==o.c&&v<vc*.55)dk.push(x,y)}}
+    // seta clara (adesivo branco) ou escura (piloto): fica com o desenho que aparece mais
+    if(o.c!==3&&dk.length>pts.length*1.3){pts.length=0;pts.push(...dk)}
     const cap={x:cx/k,y:cy/k,r:r/k,c:o.c,ok:true};
     if(o.c===2){cap.t={t:'R'};return cap}
     const n=pts.length/2;
-    if(o.c===1){
+    if(o.c===1||o.c===4){
       if(n<r*r*.06){cap.t={t:'A',d:'U'};cap.ok=false;return cap}
       let mx=0,my=0;for(let i=0;i<pts.length;i+=2){mx+=pts[i];my+=pts[i+1]}mx/=n;my/=n;
       let sxx=0,syy=0,sxy=0;for(let i=0;i<pts.length;i+=2){const dx=pts[i]-mx,dy=pts[i+1]-my;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy}
       const th=.5*Math.atan2(2*sxy,sxx-syy),ux=Math.cos(th),uy=Math.sin(th);let wp=0,np=0,wn=0,nn=0;
       for(let i=0;i<pts.length;i+=2){const dx=pts[i]-mx,dy=pts[i+1]-my,t=dx*ux+dy*uy,w=Math.abs(-dx*uy+dy*ux);if(t>0){wp+=w;np++}else{wn+=w;nn++}}
-      wp/=np||1;wn/=nn||1;const sg=wp>=wn?1:-1,vx=ux*sg,vy=uy*sg;
+      wp/=np||1;wn/=nn||1;
+      // dois sinais da ponta: o lado mais largo (cabeça) e o lado mais curto a partir do centro de massa (a cabeça pesa mais;
+      // uma seta desenhada com piloto tem cabeça triangular cheia e cabo fino)
+      const ts=[];for(let i=0;i<pts.length;i+=2)ts.push((pts[i]-mx)*ux+(pts[i+1]-my)*uy);ts.sort((a,b)=>a-b);
+      const tlo=-ts[Math.floor(ts.length*.02)],thi=ts[Math.min(ts.length-1,Math.floor(ts.length*.98))];
+      const ext=Math.max(tlo,thi)/(Math.min(tlo,thi)||1e-3),sgE=thi<tlo?1:-1,sgW=wp>=wn?1:-1,ratio=Math.max(wp,wn)/(Math.min(wp,wn)||1e-3);
+      const sg=ext>1.15?sgE:sgW,vx=ux*sg,vy=uy*sg;
       const d=Math.abs(vx)>Math.abs(vy)?(vx>0?'R':'L'):(vy>0?'D':'U');
-      const ratio=Math.max(wp,wn)/(Math.min(wp,wn)||1e-3),diag=Math.abs(Math.abs(vx)-Math.abs(vy));
-      cap.t={t:'A',d};cap.ok=ratio>1.18&&diag>.25&&sxx+syy>0&&Math.max(sxx,syy)>0;cap.ang=Math.atan2(vy,vx);return cap}
+      const diag=Math.abs(Math.abs(vx)-Math.abs(vy)),sure=ext>1.3||(ext>1.15&&(sgE===sgW||ratio<1.18))||(ext<=1.15&&ratio>1.18);
+      cap.t={t:'A',d};cap.ok=sure&&diag>.25&&sxx+syy>0&&Math.max(sxx,syy)>0;cap.ang=Math.atan2(vy,vx);return cap}
     // número: fica só com as manchas escuras maiores (tira sujeira e sombra da borda)
     cap.t={t:'N',v:2};
     if(n<r*r*.03){cap.ok=false;return cap}
@@ -1187,10 +1227,10 @@ function readCaps(img){
   for(const c of caps){const rw=rows.find(rw=>Math.abs(rw.y-c.y)<dm*.6);if(rw){rw.l.push(c);rw.y=rw.l.reduce((s,q)=>s+q.y,0)/rw.l.length}else rows.push({y:c.y,l:[c]})}
   rows.sort((a,b)=>a.y-b.y);return rows.flatMap(rw=>rw.l.sort((a,b)=>a.x-b.x));
 }
-function phShow(which){$('phStart').hidden=which!=='start';$('phBusy').hidden=which!=='busy';$('phResult').hidden=which!=='result'}
+function phShow(which){if(which!=='live')liveStop();$('phStart').hidden=which!=='start';$('phLive').hidden=which!=='live';$('phBusy').hidden=which!=='busy';$('phResult').hidden=which!=='result'}
 function phDraw(){
   // mostra só a área com as tampinhas (com folga), para elas aparecerem grandes
-  const img=PH.img,c=$('phCanvas'),iw=img.naturalWidth,ih=img.naturalHeight,caps=PH.caps;
+  const img=PH.img,c=$('phCanvas'),iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,caps=PH.caps;
   let x0=0,y0=0,x1=iw,y1=ih;
   if(caps.length){const m=Math.max(...caps.map(q=>q.r))*1.6;x0=Math.max(0,Math.min(...caps.map(q=>q.x-q.r))-m);y0=Math.max(0,Math.min(...caps.map(q=>q.y-q.r))-m);x1=Math.min(iw,Math.max(...caps.map(q=>q.x+q.r))+m);y1=Math.min(ih,Math.max(...caps.map(q=>q.y+q.r))+m);
     const minH=(x1-x0)*.45;if(y1-y0<minH){const cy=(y0+y1)/2;y0=Math.max(0,cy-minH/2);y1=Math.min(ih,cy+minH/2)}}
@@ -1208,9 +1248,9 @@ function phRender(){
   $('phRead').innerHTML=caps.length?caps.map((cp,i)=>`<button type="button" data-k="${i}" class="${cp.ok?'':'doubt'}" aria-label="${i+1}: ${capName(cp.t)}${cp.ok?'':', confira'}. Toque para mudar">${capHTML(cp.t)}<i>${i+1}</i></button>`).join(''):'<span style="color:var(--muted);font-size:14px;padding:0 6px">Nenhuma tampinha encontrada.</span>';
   const n=caps.length,doubt=caps.filter(c=>!c.ok).length,w1=S.w===0&&caps.some(c=>c.t.t!=='A');
   let t,bad=false;
-  if(!n){t='Não achei tampinhas azuis, vermelhas ou amarelas. Tente com mais luz e com a câmera mais perto.';bad=true}
+  if(!n){t='Não achei tampinhas azuis, verdes, vermelhas ou amarelas. Tente com mais luz e com a câmera mais perto.';bad=true}
   else if(n>SLOTS){t=`Achei ${n} tampinhas, mas o programa cabe ${SLOTS}. Só as ${SLOTS} primeiras vão entrar.`;bad=true}
-  else t=`Li ${n} tampinha${n>1?'s':''} na ordem dos números.`;
+  else t=`Li ${n} tampinha${n>1?'s':''} na ordem dos números.${PH.rot?' Girei a foto para o alto da folha ficar em cima: se a ordem estiver errada, toque em ↻.':''}`;
   if(n&&doubt)t+=` ${doubt===1?'A tampinha marcada com ? ficou':'As tampinhas marcadas com ? ficaram'} em dúvida: confira e toque para mudar.`;
   else if(n)t+=' Confira com a apostila. Se alguma estiver errada, toque nela para mudar.';
   if(w1)t+=' Atenção: no Mundo 1 só valem setas.';
@@ -1218,32 +1258,97 @@ function phRender(){
   $('phRun').disabled=!n;
   phDraw();
 }
+// gira a foto em passos de 90° (a folha pode ter ficado de lado na foto)
+function rotImg(img,q){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;if(!q)return img;
+  const c=document.createElement('canvas'),sw=q%2;c.width=sw?ih:iw;c.height=sw?iw:ih;const g=c.getContext('2d');
+  g.translate(c.width/2,c.height/2);g.rotate(q*Math.PI/2);g.drawImage(img,-iw/2,-ih/2);return c}
+function phRead(q){PH.rot=(q%4+4)%4;PH.img=rotImg(PH.src,PH.rot);PH.caps=readCaps(PH.img)}
+// folha de lado: as fileiras de tampinhas ficam em pé. As tampinhas ficam na parte de baixo da folha,
+// então o lado da foto mais longe delas costuma ser o alto da folha.
+function autoRot(img,caps){
+  if(caps.length<3)return 0;const xs=caps.map(c=>c.x),ys=caps.map(c=>c.y),sx=Math.max(...xs)-Math.min(...xs),sy=Math.max(...ys)-Math.min(...ys);
+  if(sy<sx*1.3)return 0;const iw=img.naturalWidth||img.width,mx=xs.reduce((a,b)=>a+b,0)/xs.length;
+  return mx<=iw/2?3:1}
 async function phLoad(file){
   if(!file)return;phShow('busy');
   const url=URL.createObjectURL(file),img=new Image();
   try{await new Promise((ok,err)=>{img.onload=ok;img.onerror=err;img.src=url});await new Promise(r=>setTimeout(r,30));
-    PH.img=img;PH.caps=readCaps(img);phShow('result');phRender();tone(880,.06,'sine',.07)}
+    PH.src=img;phRead(0);const q=autoRot(img,PH.caps);if(q)phRead(q);
+    phShow('result');phRender();tone(880,.06,'sine',.07)}
   catch(e){phShow('start');say('Não consegui abrir essa imagem. Tente outra foto (JPG ou PNG).','bad')}
 }
+/* ===== câmera ao vivo: lê o vídeo várias vezes por segundo e roda sozinho quando a leitura fica firme ===== */
+const LIVE={on:false,stream:null,caps:[],sig:'',since:0,miss:0,tm:0,raf:0,aw:1,need:2000};
+const canLive=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.isSecureContext);
+function liveStop(){if(!LIVE.on&&!LIVE.stream)return;LIVE.on=false;clearTimeout(LIVE.tm);cancelAnimationFrame(LIVE.raf);
+  if(LIVE.stream)LIVE.stream.getTracks().forEach(t=>t.stop());LIVE.stream=null;const v=$('phVid');v.srcObject=null}
+async function liveStart(){
+  phShow('live');Object.assign(LIVE,{caps:[],sig:'',since:0,miss:0});liveUI(0,'Abrindo a câmera...');
+  try{LIVE.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}}})}
+  catch(e){phShow('start');say('A câmera ao vivo não abriu aqui. Use "Tirar foto".','bad',4500);return}
+  if($('phLive').hidden){liveStop();return}
+  const v=$('phVid');v.srcObject=LIVE.stream;try{await v.play()}catch(e){}
+  LIVE.on=true;liveDraw();liveTick()}
+function liveFrame(maxW){const v=$('phVid'),vw=v.videoWidth,vh=v.videoHeight;if(!vw)return null;
+  const k=Math.min(1,maxW/vw),c=document.createElement('canvas');c.width=Math.round(vw*k);c.height=Math.round(vh*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c}
+function liveTick(){
+  if(!LIVE.on)return;const fr=liveFrame(720);
+  if(fr){const caps=readCaps(fr);LIVE.aw=fr.width;LIVE.caps=caps;
+    const now=performance.now(),sig=caps.map(c=>c.t.t+(c.t.d||c.t.v||'')).join(','),doubt=caps.some(c=>!c.ok),side=autoRot(fr,caps)!==0;
+    let msg,p=0;
+    if(!caps.length){LIVE.sig='';msg='Procurando as tampinhas... Aponte a câmera de cima para a fileira.'}
+    else if(side){LIVE.sig='';msg='Gire o celular: a folha precisa ficar em pé na imagem, com o alto da folha em cima.'}
+    else if(doubt){LIVE.sig='';msg='Tem tampinha em dúvida (laranja). Chegue mais perto ou melhore a luz.'}
+    else{
+      if(sig===LIVE.sig){LIVE.miss=0}
+      else if(LIVE.sig&&LIVE.miss<1){LIVE.miss++}            // um quadro diferente não zera a contagem
+      else{LIVE.sig=sig;LIVE.since=now;LIVE.miss=0}
+      p=Math.min(1,(now-LIVE.since)/LIVE.need);
+      msg=`Vi ${caps.length} tampinha${caps.length>1?'s':''}. Segure firme...`;
+      if(p>=1){liveUI(1,'Tampou! Rodando o código...',caps);liveDone(fr,caps);return}}
+    liveUI(p,msg,caps)}
+  LIVE.tm=setTimeout(liveTick,260)}
+function liveUI(p,msg,caps){const m=$('phMeter');m.style.width=Math.round(p*100)+'%';m.classList.toggle('done',p>=1);
+  $('phLiveNote').textContent=msg;
+  if(caps)$('phLiveRead').innerHTML=caps.slice(0,SLOTS).map(c=>capHTML(c.t).replace('class="cap','class="cap'+(c.ok?'':' doubt'))).join('')||'';
+  else $('phLiveRead').innerHTML=''}
+function liveDraw(){
+  if(!LIVE.on)return;const v=$('phVid'),c=$('phLiveCv');
+  if(v.videoWidth){const w=Math.min(900,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+    const g=c.getContext('2d');g.drawImage(v,0,0,w,h);const k=w/LIVE.aw,lw=Math.max(3,w/200);
+    LIVE.caps.forEach((cp,i)=>{g.lineWidth=lw;g.strokeStyle=cp.ok?'#fff':'#ff8a00';g.beginPath();g.arc(cp.x*k,cp.y*k,cp.r*k*1.12,0,7);g.stroke();
+      const r=cp.r*k*1.12,br=Math.max(10,r*.34),bx=cp.x*k-r*.74,by=cp.y*k-r*.74;g.fillStyle=cp.ok?'#111':'#ff8a00';g.beginPath();g.arc(bx,by,br,0,7);g.fill();
+      g.fillStyle='#fff';g.font=`800 ${Math.round(br*1.15)}px Manrope,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(String(i+1),bx,by+1)})}
+  LIVE.raf=requestAnimationFrame(liveDraw)}
+function liveSnap(){const fr=liveFrame(1600);if(!fr)return;liveStop();PH.src=fr;phRead(0);const q=autoRot(fr,PH.caps);if(q)phRead(q);phShow('result');phRender()}
+function liveDone(fr,caps){tone(880,.08,'sine',.08);setTimeout(()=>tone(1320,.1,'sine',.08),90);
+  const big=liveFrame(1600)||fr;liveStop();PH.src=big;PH.img=big;PH.rot=0;const k=big.width/fr.width;
+  PH.caps=caps.map(c=>({...c,x:c.x*k,y:c.y*k,r:c.r*k,t:{...c.t}}));setTimeout(()=>phApply(true),450)}
 function phApply(go){
   const list=PH.caps.slice(0,SLOTS).map(c=>({...c.t}));S.p=Array(SLOTS).fill(null);list.forEach((c,i)=>S.p[i]=c);
   $('photo').close();stop();resetCube(false);renderSlots();updDock();
   if(go)setTimeout(run,250)
 }
-$('phHow').innerHTML=[[{t:'A',d:'R'},'Azul','seta'],[{t:'R'},'Vermelha','R'],[{t:'N',v:3},'Amarela','número']].map(([c,a,b])=>`<div>${capHTML(c)}<span><b>${a}</b><br>${b}</span></div>`).join('');
+$('phHow').innerHTML=[[{t:'A',d:'R'},'Azul ou verde','seta'],[{t:'R'},'Vermelha','R'],[{t:'N',v:3},'Amarela','número']].map(([c,a,b])=>`<div>${capHTML(c)}<span><b>${a}</b><br>${b}</span></div>`).join('');
 function openPhoto(){if(running)return;phShow('start');$('photo').showModal()}
 $('photobtn').addEventListener('click',openPhoto);
 $('phCam').addEventListener('click',()=>$('phCamIn').click());
+if(canLive()){$('phLiveBtn').hidden=false;$('phCam').classList.remove('primary')}
+$('phLiveBtn').addEventListener('click',liveStart);
+$('phLiveStop').addEventListener('click',()=>phShow('start'));
+$('phLiveSnap').addEventListener('click',liveSnap);
+$('photo').addEventListener('close',liveStop);
 $('phPick').addEventListener('click',()=>$('phFileIn').click());
 for(const id of ['phCamIn','phFileIn'])$(id).addEventListener('change',e=>{phLoad(e.target.files[0]);e.target.value=''});
 $('phAgain').addEventListener('click',()=>phShow('start'));
+$('phRot').addEventListener('click',()=>{if(!PH.src)return;phRead(PH.rot+1);click();phRender()});
 $('phRun').addEventListener('click',()=>phApply(true));
 $('phRead').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const cp=PH.caps[+b.dataset.k];
   if(cp.t.t==='A')cp.t.d=NEXTD[cp.t.d];else if(cp.t.t==='N')cp.t.v=cp.t.v>=9?2:cp.t.v+1;cp.ok=true;click();phRender()});
 {const dz=$('photo');dz.addEventListener('dragover',e=>{e.preventDefault();$('phDrop').classList.add('over')});
  dz.addEventListener('dragleave',()=>$('phDrop').classList.remove('over'));
  dz.addEventListener('drop',e=>{e.preventDefault();$('phDrop').classList.remove('over');const f=[...(e.dataTransfer?.files||[])].find(f=>f.type.startsWith('image/'));if(f)phLoad(f)})}
-window.__game={S,WORLDS,compile,W3,loadLevel,readCaps};
+window.__game={S,WORLDS,compile,W3,loadLevel,readCaps,rotImg,autoRot,LIVE};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
