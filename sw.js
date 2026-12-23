@@ -1,5 +1,5 @@
 // Guarda o aplicativo no aparelho para abrir mesmo com internet fraca na sala de aula.
-const CACHE = 'tampou-v3';
+const CACHE = 'tampou-v4';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
 self.addEventListener('install', e => {

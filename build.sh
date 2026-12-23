@@ -7,12 +7,12 @@ python3 - "$SRC" <<'PY'
 import sys
 s=open(sys.argv[1],encoding='utf-8').read()
 head='''<meta name="theme-color" content="#2f7fe6">
-<meta name="description" content="Tampou! Programação com tampinhas de garrafa: monte o programa na apostila e confira com uma foto.">
+<meta name="description" content="Tampou! Programação com tampinhas de garrafa: monte o programa na apostila e confira com a câmera do celular.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:title" content="Tampou!">
-<meta property="og:description" content="Monte o programa com tampinhas de garrafa na apostila e confira com uma foto.">
+<meta property="og:description" content="Monte o programa com tampinhas de garrafa na apostila e confira com a câmera do celular.">
 <meta property="og:image" content="icon-512.png">
 '''
 s=s.replace('<title>Tampou!</title>','<title>Tampou!</title>\n'+head,1)
