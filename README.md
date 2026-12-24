@@ -20,7 +20,7 @@ No **Mundo 3**, a folha ganha uma caixinha verde: o estudante monta a função a
 
 ## Como usar em sala, com a apostila
 
-1. Imprima a apostila (`apostila-tampou.pdf`) em cores.
+1. Imprima a apostila (`apostila-tampou.pdf`) em cores. Os planos de aula, a partir da página 107, dizem quais páginas usar em cada aula.
 2. Cada grupo prepara 18 tampinhas de **qualquer cor**: 12 com seta, 3 com **R** e 3 com número de 2 a 9 (a apostila traz adesivos redondos para recortar, com o desenho em preto). O desenho precisa aparecer bem: caneta escura em tampinha clara, ou desenho claro em tampinha escura.
 3. No celular, abra o site, toque em **Usar a apostila**, escolha a fase, toque em **Ler tampinhas** e aponte a câmera, de cima, para as tampinhas. Os círculos ficam verdes e o código roda sozinho. A folha pode estar de lado ou de cabeça para baixo.
 4. Se uma tampinha ficar com **?**, chegue mais perto ou toque em **Revisar** para escolher a certa. Em **Mais opções** dá para tirar uma foto ou escolher uma da galeria.
@@ -38,8 +38,8 @@ A leitura da câmera e da foto acontece no próprio aparelho: nenhuma imagem é 
 |---|---|
 | `index.html` | O aplicativo (um arquivo só, usa three.js r128) |
 | `three.min.js` | three.js r128 (licença MIT), servido pelo próprio site para o 3D abrir mesmo com outros endereços bloqueados |
-| `apostila-tampou.pdf` | Apostila com as 100 fases, capa, como jogar, adesivos das tampinhas e gabarito |
-| `gerador/` | Scripts que geram a apostila a partir das fases do jogo |
+| `apostila-tampou.pdf` | Apostila com as 100 fases, capa, como jogar, adesivos das tampinhas, 12 planos de aula (com BNCC e avaliação), gabarito, folha para criar fases e certificado |
+| `gerador/` | Scripts que geram a apostila a partir das fases do jogo (`planos.js` tem os planos de aula) |
 | `gerador/mundo3/` | Programas em C++ que criaram as fases do Mundo 3 e provam que a meta é o menor código encontrado |
 | `testes/` | Testes do jogo: arrastar com mouse e dedo, a caixinha da função, as 150 fases em 14 tamanhos de tela, defeitos já corrigidos (`provas.js`), jogadas ao acaso (`ataque.js`), uso sem internet (`offline.js`) e o rastro do 3D (`rastro.js`) |
 | `leitor/` | Scripts que treinam e testam o leitor de tampinhas |

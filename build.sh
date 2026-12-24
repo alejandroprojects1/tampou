@@ -38,7 +38,7 @@ def troca(a,b):
     assert s.count(a)==1,(s.count(a),a)
     s=s.replace(a,b)
 troca('<button class="hlink" type="button" id="hhelp">',f'<a class="hlink" {A}>Apostila</a><button class="hlink" type="button" id="hhelp">')
-troca('<!--apostila-->',f'<a class="btn big" {A}>{SVG}Baixar a apostila</a>')
+troca('<!--apostila-->',f'<a class="btn big" {A}>{SVG}Apostila e planos de aula</a>')
 # o 3D (three.js r128) vem do próprio site: funciona mesmo se a rede da escola bloquear outros endereços
 troca('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>','<script src="three.min.js"></script>')
 s=s.replace('</body>',foot,1)

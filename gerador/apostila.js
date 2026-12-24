@@ -64,8 +64,9 @@ const prof = qr => `<section class="page prof"><h1 class="tit">Para o professor<
   <div class="cel"><div class="qr">${qr}<b>${SITE_TXT}</b></div><div><h2>Conferir com o celular</h2><ol><li>Abra o Tampou! pelo código ao lado. Ele fica guardado no celular e abre mesmo com internet fraca.</li><li>Escolha o mundo e a fase que está na folha.</li><li>Toque em <b>Ler tampinhas</b> e aponte a câmera de cima. Quando os círculos ficam verdes, o programa roda sozinho.</li><li>Apareceu <b>?</b> em uma tampinha? Chegue mais perto ou toque em <b>Revisar</b>.</li></ol></div></div>
   <h2>Preparar as tampinhas</h2>
   <div class="kit"><div>${cap(A('U'), 17)}<b>12</b><span>setas</span></div><div>${cap(R, 17)}<b>3</b><span>letras R</span></div><div>${cap(N(3), 17)}<b>3</b><span>números</span></div></div><p class="sub kp">Para cada grupo. Use tampinhas de garrafa PET lisas por cima, de <b>qualquer cor</b>.</p>
-  <ul class="tp"><li>Recorte os adesivos da próxima página e cole um em cada tampinha, bem no meio. O aplicativo lê só o desenho.</li><li>Os números vão de 2 a 9: use o que a fase pedir e guarde os outros.</li><li>Prefere desenhar? Use caneta <b>escura em tampinha clara</b> e <b>branca em tampinha escura</b>, com traço grosso.</li><li>Fita adesiva transparente por cima deixa o adesivo mais durável.</li></ul>
-  <h2>Bom saber</h2><ul class="tp"><li>As setas seguem a folha, não o contêiner: a seta para cima sempre leva ao alto da página.</li><li>Chegar à bandeira com qualquer número de tampinhas já vale. A meta é o menor número possível.</li><li>Antes de conferir, peça ao grupo que faça o caminho com o dedo na folha.</li><li>Deu errado? O aplicativo mostra onde o contêiner bateu ou parou. Mude só o que precisar e leia de novo.</li></ul></section>`;
+  <ul class="tp"><li>Recorte os adesivos da próxima página e cole bem no meio da tampinha.</li><li>Os números vão de 2 a 9: use o que a fase pedir e guarde os outros.</li><li>Para desenhar: caneta <b>escura em tampinha clara</b> e <b>branca em tampinha escura</b>.</li><li>Fita adesiva transparente por cima deixa o adesivo mais durável.</li></ul>
+  <h2>Bom saber</h2><ul class="tp"><li>As setas seguem a folha, não o contêiner: a seta para cima sempre leva ao alto da página.</li><li>Chegar à bandeira já vale. A meta é o menor número de tampinhas.</li><li>Antes de conferir, peça ao grupo que faça o caminho com o dedo na folha.</li><li>Deu errado? O aplicativo mostra onde foi. Mude só o que precisar e leia de novo.</li></ul>
+  <h2>Planos de aula</h2><p class="pla">Doze aulas prontas, em sequência, com BNCC e avaliação, nas páginas <b>${num.ini} a ${num.ficha}</b>. As crianças só precisam das páginas 2 e 5 a ${num.ini - 1}.</p></section>`;
 
 // adesivos redondos com desenho preto: servem em tampinha de qualquer cor
 const adesivo = (k, dentro) => `<g transform="translate(${15.5 + (k % 6) * 31},${15.5 + Math.floor(k / 6) * 31})"><circle r="12.5" fill="#fff" stroke="#9aa1ac" stroke-width=".35" stroke-dasharray="1.4 1"/>${dentro}</g>`;
@@ -82,6 +83,12 @@ const mundo = (w, txt, extra) => `<section class="page mundo-p" style="--w:${WC[
 /* ---------- gabarito ---------- */
 const chave = w => `<section class="page chave" style="--w:${WC[w]}"><h1 class="tit">Gabarito <span>Mundo ${w + 1}, ${W[w].name}</span></h1><p class="sub">Uma solução com o menor número de tampinhas. Outros caminhos também valem.</p>
   <div class="lista">${W[w].levels.map((l, i) => `<div><b>${i + 1}</b><svg viewBox="0 0 74 6.200" width="74mm" height="6.2mm">${l.sol.map((c, k) => mini(c, 3.1 + k * 6.1, 3.1, 2.75)).join('')}</svg></div>`).join('')}</div><footer>${logo}<span>Para o professor</span></footer></section>`;
+
+/* ---------- planos de aula (planos.js) ---------- */
+// ordem das páginas: capa, como jogar, professor, adesivos, Mundo 1 + 50, Mundo 2 + 50, planos, 2 gabaritos, folhas para copiar
+const P = { adesivos: 4, planos: 4 + 51 + 51 + 1 };
+const PL = require('./planos.js')({ C, A, R, N, caps, cap, foto, img, estrelas, logo, lugares, chapa, W, P });
+const { planos, folhas, num } = PL.monta(P.planos, P.planos + PL.n + 2);
 
 const css = `
 ${[400, 500, 600, 700, 800].map(p => `@font-face{font-family:Gabarito;font-weight:${p};src:url(data:font/woff2;base64,${b64(path.join(FONTE, `gabarito-${p}.woff2`))}) format('woff2')}`).join('')}
@@ -124,11 +131,11 @@ footer{position:absolute;left:12mm;right:12mm;bottom:9mm;display:flex;align-item
 .nao img{width:100%}.leg{display:flex;font-size:4.700mm;font-weight:500;text-align:center;margin-top:1mm}.leg span{display:block}.nao p{color:${C.muted};margin-top:3mm}
 .pontos{display:grid;grid-template-columns:repeat(3,1fr);gap:7mm}.pontos div{display:flex;flex-direction:column;gap:1.500mm;font-size:4.700mm;font-weight:500}
 
-.cel{display:grid;grid-template-columns:52mm 1fr;gap:11mm;margin-bottom:12mm}.qr svg{width:52mm;height:52mm}.qr b{display:block;margin-top:2.500mm;font-size:3.230mm;text-align:center;white-space:nowrap}
+.cel{display:grid;grid-template-columns:52mm 1fr;gap:11mm;margin-bottom:9mm}.qr svg{width:52mm;height:52mm}.qr b{display:block;margin-top:2.500mm;font-size:3.230mm;text-align:center;white-space:nowrap}
 .cel ol{counter-reset:a}.cel li{counter-increment:a;position:relative;padding-left:8.500mm;margin-bottom:2.200mm;line-height:1.32}.cel li::before{content:counter(a);position:absolute;left:0;top:0;font-weight:700;color:${C.blue};font-size:5.600mm;line-height:1.08}
-.kit{display:flex;align-items:center;gap:14mm;margin-bottom:4mm}.kp{margin-bottom:5mm}.kp b{color:${C.ink}}.prof h2{margin-top:0}.prof .tp{margin-bottom:12mm}.kit div{display:flex;align-items:center;gap:2mm;font-size:5mm;white-space:nowrap}.kit div>b{font:800 10mm/1 Gabarito;margin-left:1mm}.kit p{color:${C.muted};font-size:4.200mm;line-height:1.3}.kit p b{color:${C.ink}}
+.kit{display:flex;align-items:center;gap:14mm;margin-bottom:4mm}.kp{margin-bottom:5mm}.kp b{color:${C.ink}}.prof h2{margin-top:0}.prof .tp{margin-bottom:9mm}.kit div{display:flex;align-items:center;gap:2mm;font-size:5mm;white-space:nowrap}.kit div>b{font:800 10mm/1 Gabarito;margin-left:1mm}.kit p{color:${C.muted};font-size:4.200mm;line-height:1.3}.kit p b{color:${C.ink}}
 .tp li{position:relative;padding-left:5mm;margin-bottom:1.500mm;line-height:1.35}.tp li::before{content:'';position:absolute;left:.5mm;top:2.300mm;width:1.800mm;height:1.800mm;border-radius:50%;background:${C.blue}}
-.todas{margin-top:11mm}.todas img{width:186mm}.todas p{text-align:center;color:${C.muted};margin-top:-1mm}
+.pla{line-height:1.35}.todas{margin-top:11mm}.todas img{width:186mm}.todas p{text-align:center;color:${C.muted};margin-top:-1mm}
 .folha{margin-top:9mm}.recorte{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm;margin-top:9mm}.recorte div{display:flex;gap:3.500mm;align-items:flex-start}.recorte b{font:800 13mm/.85 Gabarito;color:${C.blue}}.recorte p{font-size:4.900mm;line-height:1.25}
 
 .mundo-p .painel{height:118mm;margin-bottom:10mm;color:#fff}.mt{position:absolute;left:11mm;top:12mm}.mt>span:first-child{font-size:7.500mm;font-weight:500}.mt h1{font:800 27mm/1 Gabarito;letter-spacing:-.9mm;margin:1mm 0 4mm -.6mm}.mt p{font-size:5.700mm;line-height:1.3;max-width:112mm}
@@ -136,17 +143,20 @@ footer{position:absolute;left:12mm;right:12mm;bottom:9mm;display:flex;align-item
 .igual{position:absolute;left:10mm;bottom:9mm;z-index:2;display:flex;align-items:center;gap:3mm;background:#fff;color:${C.ink};border-radius:13mm;padding:3mm 5mm 2.600mm;font-size:12mm;font-weight:700;line-height:1}.igual .cap+.cap{margin-left:-1.400mm}
 .chave .tit{margin-bottom:3mm}.chave .tit span{font-weight:600;font-size:8mm;color:var(--w);letter-spacing:0;margin-left:2mm}
 .lista{column-count:2;column-gap:10mm;margin-top:7mm}.lista div{display:flex;align-items:center;gap:3mm;height:9.100mm;border-bottom:.2mm solid ${C.line};break-inside:avoid}.lista b{width:9mm;font:700 5.200mm/1 Gabarito;color:var(--w)}
-`;
+${PL.css}`;
 (async () => {
   const qr = fs.readFileSync(path.join(__dirname, 'qr.svg'), 'utf8'); // código do endereço SITE (pacote qrcode do npm)
   const SO = process.env.SO && process.env.SO.split(',');  // SO=1-12,2-15 gera só essas fases (para conferir o desenho)
   const ff = w => W[w].levels.map((_, i) => SO && !SO.includes(`${w + 1}-${i + 1}`) ? '' : fase(w, i)).join('');
   const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Tampou! Apostila de fases</title><style>${css}</style></head><body>${capa}${jogar}${prof(qr)}${adesivos}
   ${mundo(0, 'Só setas. Leve o contêiner até a bandeira e desvie das torres e dos muros.', '')}${ff(0)}
-  ${mundo(1, 'R e um número repetem as tampinhas até o próximo R. Assim você gasta menos.', `<div class="igual">${caps([R, N(4), A('R'), R], 17)}<span>=</span>${caps([A('R'), A('R'), A('R'), A('R')], 17)}</div>`)}${ff(1)}${chave(0)}${chave(1)}</body></html>`;
+  ${mundo(1, 'R e um número repetem as tampinhas até o próximo R. Assim você gasta menos.', `<div class="igual">${caps([R, N(4), A('R'), R], 17)}<span>=</span>${caps([A('R'), A('R'), A('R'), A('R')], 17)}</div>`)}${ff(1)}${planos}${chave(0)}${chave(1)}${folhas}</body></html>`;
   fs.writeFileSync(OUT.replace(/\.pdf$/, '.html'), html);
   const b = await chromium.launch(), p = await b.newPage(); await p.setContent(html, { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready);
   const passa = await p.evaluate(() => [...document.querySelectorAll('.page')].map((s, i) => { const q = s.getBoundingClientRect(), o = [...s.querySelectorAll('p,h1,h2,h3,li,span,b,footer,div')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > q.right - 15 || r.bottom > q.bottom - 12 || r.left < q.left + 15) && !e.closest('.arte,.mapa') && !e.matches('.cena') }); return o.length ? `pág ${i + 1}: ${o[0].tagName}.${o[0].className} ${o[0].textContent.slice(0, 40)}` : '' }).filter(Boolean));
   if (passa.length) console.log('perto da borda:', passa.slice(0, 8));
+  // nas páginas dos planos: o texto não pode encostar no rodapé nem nas caixas de baixo
+  const cobre = await p.evaluate(() => [...document.querySelectorAll('.aula,.plano')].flatMap(s => { const m = s.querySelector('.ajuste') || s.querySelector('footer'), t = m.getBoundingClientRect().top; return [...s.querySelectorAll('p,li,td,h2,h3,.cod')].filter(e => !m.contains(e) && e.getBoundingClientRect().bottom > t - 6).map(e => s.querySelector('h1').textContent + ': ' + e.textContent.slice(0, 40)); }));
+  if (cobre.length) console.log('encosta embaixo:', cobre);
   await p.pdf({ path: OUT, format: 'A4', printBackground: true, preferCSSPageSize: true }); await b.close(); console.log('ok', OUT, (fs.statSync(OUT).size / 1e6).toFixed(1) + ' MB');
 })();
