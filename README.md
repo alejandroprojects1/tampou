@@ -37,10 +37,11 @@ A leitura da câmera e da foto acontece no próprio aparelho: nenhuma imagem é 
 | Arquivo | O que é |
 |---|---|
 | `index.html` | O aplicativo (um arquivo só, usa three.js r128) |
+| `three.min.js` | three.js r128 (licença MIT), servido pelo próprio site para o 3D abrir mesmo com outros endereços bloqueados |
 | `apostila-tampou.pdf` | Apostila com as 100 fases, capa, como jogar, adesivos das tampinhas e gabarito |
 | `gerador/` | Scripts que geram a apostila a partir das fases do jogo |
 | `gerador/mundo3/` | Programas em C++ que criaram as fases do Mundo 3 e provam que a meta é o menor código encontrado |
-| `testes/` | Testes do jogo na tela: arrastar com mouse e dedo, a caixinha da função, e as 150 fases em 14 tamanhos de tela |
+| `testes/` | Testes do jogo: arrastar com mouse e dedo, a caixinha da função, as 150 fases em 14 tamanhos de tela, defeitos já corrigidos (`provas.js`), jogadas ao acaso (`ataque.js`), uso sem internet (`offline.js`) e o rastro do 3D (`rastro.js`) |
 | `leitor/` | Scripts que treinam e testam o leitor de tampinhas |
 | `imagens/` | Cena 3D (Blender) das imagens do site, dos ícones e da apostila |
 | `build.sh` | Monta o `index.html` do site a partir do arquivo do aplicativo |
