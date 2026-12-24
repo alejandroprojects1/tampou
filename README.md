@@ -1,16 +1,25 @@
 # Tampou! 🧢
 
-**Programação com tampinhas de garrafa.** Os estudantes montam o programa com tampinhas PET sobre a apostila impressa e conferem com a câmera do celular: o contêiner faz o programa em 3D e chega (ou não) à bandeira.
+**Programação com tampinhas de garrafa.** Os estudantes montam o programa com tampinhas e o contêiner faz o caminho em 3D até a bandeira. Dá para jogar de dois jeitos: **na tela**, arrastando as tampinhas, ou **com a apostila** impressa e tampinhas PET, conferindo com a câmera do celular.
 
 - **Tampinha com seta**: anda uma casa na direção da seta (direções absolutas: a seta para cima sempre leva ao alto da folha).
 - **Tampinha R + tampinha com número**: repete o trecho até o próximo **R**, que fecha a repetição.
 - **Mundo 1 (Sequência)** e **Mundo 2 (Repetição)**, com 50 fases cada. Todas as fases têm obstáculos.
 
-## Como usar em sala
+## Jogar na tela
+
+1. Abra o site no celular, tablet ou computador e toque em **Jogar na tela**.
+2. Arraste as tampinhas para os lugares da folha, da esquerda para a direita. Tocar numa tampinha também a leva para o próximo lugar vazio.
+3. Para tirar uma tampinha, solte fora da folha. Para pôr uma no meio, solte entre duas. O botão de desfazer volta um passo.
+4. Toque em **Rolar!**. Se der errado, a tampinha com problema fica marcada e é só arrumar ali mesmo.
+
+As bolinhas da meta contam as tampinhas usadas, e a faixa amarela mostra o trecho que se repete. As fases são as mesmas da apostila.
+
+## Como usar em sala, com a apostila
 
 1. Imprima a apostila (`apostila-tampou.pdf`) em cores.
 2. Cada grupo prepara 18 tampinhas de **qualquer cor**: 12 com seta, 3 com **R** e 3 com número de 2 a 9 (a apostila traz adesivos redondos para recortar, com o desenho em preto). O desenho precisa aparecer bem: caneta escura em tampinha clara, ou desenho claro em tampinha escura.
-3. No celular, abra o site, escolha o mundo e a fase, toque em **Ler tampinhas** e aponte a câmera, de cima, para as tampinhas. Os círculos ficam verdes e o código roda sozinho. A folha pode estar de lado ou de cabeça para baixo.
+3. No celular, abra o site, toque em **Usar a apostila**, escolha a fase, toque em **Ler tampinhas** e aponte a câmera, de cima, para as tampinhas. Os círculos ficam verdes e o código roda sozinho. A folha pode estar de lado ou de cabeça para baixo.
 4. Se uma tampinha ficar com **?**, chegue mais perto ou toque em **Revisar** para escolher a certa. Em **Mais opções** dá para tirar uma foto ou escolher uma da galeria.
 5. Durante o programa, **Pausar** e **Um passo** mostram um comando de cada vez, e **2×** acelera.
 
@@ -27,6 +36,7 @@ A leitura da câmera e da foto acontece no próprio aparelho: nenhuma imagem é 
 | `index.html` | O aplicativo (um arquivo só, usa three.js r128) |
 | `apostila-tampou.pdf` | Apostila com as 100 fases, capa, como jogar, adesivos das tampinhas e gabarito |
 | `gerador/` | Scripts que geram a apostila a partir das fases do jogo |
+| `testes/` | Testes do jogo na tela: arrastar com mouse e dedo, e as 100 fases em 14 tamanhos de tela |
 | `leitor/` | Scripts que treinam e testam o leitor de tampinhas |
 | `imagens/` | Cena 3D (Blender) das imagens do site, dos ícones e da apostila |
 | `build.sh` | Monta o `index.html` do site a partir do arquivo do aplicativo |

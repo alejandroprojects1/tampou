@@ -1,7 +1,7 @@
 {
   "name": "Tampou! Programação com tampinhas",
   "short_name": "Tampou!",
-  "description": "Monte o programa com tampinhas de garrafa na apostila e confira com a câmera do celular.",
+  "description": "Programação com tampinhas de garrafa: arraste na tela ou monte na apostila e confira com a câmera do celular.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",

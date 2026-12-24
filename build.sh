@@ -9,7 +9,7 @@ s=open(sys.argv[1],encoding='utf-8').read()
 SITE='https://alejandroprojects1.github.io/tampou/'
 head=f'''<meta name="theme-color" content="#f1f2f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14171c" media="(prefers-color-scheme: dark)">
-<meta name="description" content="Tampou! Programação com tampinhas de garrafa: monte o programa na apostila e confira com a câmera do celular.">
+<meta name="description" content="Tampou! Programação com tampinhas de garrafa: arraste as tampinhas na tela ou monte na apostila e confira com a câmera do celular.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -18,7 +18,7 @@ head=f'''<meta name="theme-color" content="#f1f2f3" media="(prefers-color-scheme
 <meta property="og:locale" content="pt_BR">
 <meta property="og:url" content="{SITE}">
 <meta property="og:title" content="Tampou! Programação com tampinhas">
-<meta property="og:description" content="Monte o programa com tampinhas de garrafa na apostila e confira com a câmera do celular.">
+<meta property="og:description" content="Arraste as tampinhas na tela ou monte na apostila e confira com a câmera do celular.">
 <meta property="og:image" content="{SITE}compartilhar.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -38,7 +38,6 @@ def troca(a,b):
     assert s.count(a)==1,(s.count(a),a)
     s=s.replace(a,b)
 troca('<button class="hlink" type="button" id="hhelp">',f'<a class="hlink" {A}>Apostila</a><button class="hlink" type="button" id="hhelp">')
-troca('id="hgo"></button></div>',f'id="hgo"></button><a class="btn big alt" {A}>{SVG}Apostila em PDF</a></div>')
 troca('<!--apostila-->',f'<a class="btn big" {A}>{SVG}Baixar a apostila</a>')
 s=s.replace('</body>',foot,1)
 open('index.html','w',encoding='utf-8').write(s)
