@@ -15,3 +15,7 @@ python marca.py                                 # ícones do aplicativo
 ```
 
 `folha.js` precisa de Playwright e `@fontsource/fredoka`. `fredoka700.ttf` é a fonte Fredoka (licença SIL OFL 1.1) com os contornos unidos. A fonte do site é a Gabarito (SIL OFL 1.1), embutida no `index.html`.
+
+## Figuras da apostila
+
+`fases3d.py`, `compor.py`, `extras3d.py` e `limpa.py` usam as mesmas peças de `cena.py`. A ordem dos comandos está no `README.md` principal. `limpa.py` também aproveita `monta.png`, `fone.png`, `chega.png` e as três `cap_*.png` geradas acima, então faça essas primeiro.

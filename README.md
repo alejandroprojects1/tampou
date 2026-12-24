@@ -28,15 +28,20 @@ A leitura da câmera e da foto acontece no próprio aparelho: nenhuma imagem é 
 | `apostila-tampou.pdf` | Apostila com as 100 fases, capa, como jogar, adesivos das tampinhas e gabarito |
 | `gerador/` | Scripts que geram a apostila a partir das fases do jogo |
 | `leitor/` | Scripts que treinam e testam o leitor de tampinhas |
-| `imagens/` | Cena 3D (Blender) das imagens do site e dos ícones |
+| `imagens/` | Cena 3D (Blender) das imagens do site, dos ícones e da apostila |
 | `build.sh` | Monta o `index.html` do site a partir do arquivo do aplicativo |
 
 ### Gerar a apostila de novo
 
-Precisa de Node com Playwright, Python com Pillow e as fontes `@fontsource/fredoka` e `@fontsource/nunito`.
+As figuras vêm da mesma cena 3D do site (veja `imagens/LEIA-ME.md` para instalar o Blender como módulo). As 100 fases levam uns 20 minutos num computador de 4 núcleos; se parar no meio, é só rodar de novo que ele continua.
 
 ```sh
-node gerador/fotos3d.js index.html caminho/three.min.js fotos3d      # imagem 3D de cada fase
-python3 gerador/cortar.py fotos3d fotos3d-jpg                         # deixa só a matriz
-node gerador/apostila.js gerador/fases.json apostila-tampou.pdf node_modules/@fontsource fotos3d-jpg
+cd imagens && mkdir -p fases fases-jpg pagina
+python fases3d.py ../gerador/fases.json fases 14 1500          # objetos e sombras de cada fase, com fundo transparente
+python compor.py fases fases-jpg ../gerador/fases.json         # desenha a matriz por baixo e salva em jpg
+python extras3d.py capa capa.png 2100 1700 60                  # e também: m1, m2 (1300 766), obst (1700 516), adesivos ades.png (1900 441)
+python limpa.py pagina                                         # clareia as sombras e reduz as figuras das outras páginas
+cd .. && node gerador/apostila.js gerador/fases.json apostila-tampou.pdf gerador/fontes imagens/fases-jpg imagens/pagina
 ```
+
+`apostila.js` precisa de Playwright. Para ver só algumas fases enquanto ajusta o desenho: `SO=1-1,2-15 node gerador/apostila.js ...`. As fontes Gabarito e Fredoka têm licença SIL OFL 1.1.
