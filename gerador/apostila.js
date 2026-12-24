@@ -172,18 +172,22 @@ const howto = `<section class="page text"><header class="band" style="--w:${C.in
   <div class="exrow">${ex([RR, N(3), A('R'), A('D'), RR], 7)}<span class="eq">=</span>${ex([A('R'), A('D'), A('R'), A('D'), A('R'), A('D')], 5)}</div>
   <h2>Meta e estrelas</h2>
   <div class="starrow"><div>${starSVG(1, 7)}<span>chegou</span></div><div>${starSVG(2, 7)}<span>quase a meta</span></div><div>${starSVG(3, 7)}<span>bateu a meta</span></div></div>
-  <div class="teacher"><b>Para o professor: conferindo com o celular</b><ol><li>No aplicativo <b>Tampou!</b>, escolha o mundo e a fase.</li><li>Tire a foto <b>de cima</b>, só da área das tampinhas, com o alto da folha no alto da foto.</li><li>Veja se as tampinhas foram lidas certo e toque em <b>Conferir</b>. O contêiner faz o programa na tela.</li></ol><p>As setas são absolutas: a seta para cima sempre leva para o alto da folha, não importa para onde o contêiner olha. Chegou à bandeira com qualquer número de tampinhas, vale. A meta é o menor número possível.</p></div></section>`;
+  <div class="teacher"><b>Para o professor: conferindo com o celular</b><ol><li>No aplicativo <b>Tampou!</b>, escolha o mundo e a fase.</li><li>Toque em <b>Ler tampinhas</b> e aponte a câmera <b>de cima</b>: o contêiner faz o programa na tela.</li><li>Apareceu <b>?</b> em uma tampinha? Chegue mais perto ou toque em <b>Revisar</b>.</li></ol><p>As setas são absolutas: a seta para cima sempre leva para o alto da folha, não importa para onde o contêiner olha. Chegou à bandeira com qualquer número de tampinhas, vale. A meta é o menor número possível.</p></div></section>`;
 
+// adesivos redondos com desenho preto: servem em tampinha de qualquer cor
+const label = (i, c, inner) => { const x = 15.5 + (i % 6) * 31, y = 14.5 + Math.floor(i / 6) * 28.6; return `<g transform="translate(${x},${y})"><circle r="12.5" fill="#fff" stroke="#9aa1ac" stroke-width=".35" stroke-dasharray="1.4 1"/>${inner}</g>`; };
+const letter = t => `<text y="6.7" font-size="19" text-anchor="middle" fill="#111" font-family="Fredoka" font-weight="700">${t}</text>`;
+const plain = (body, r = 7) => `<svg viewBox="-9 -9 18 18" width="${r * 2.1}mm" height="${r * 2.1}mm"><circle r="8" fill="#fff" stroke="#111" stroke-width=".9"/>${body}</svg>`;
 const prep = `<section class="page text"><header class="band" style="--w:${C.ink}"><div class="bl">${logoHTML('sm')}</div><div class="fase t">Preparando as tampinhas</div></header>
-  <div class="need"><div>${ex([A('U')], 7)}<b>12</b><span>azuis</span></div><div>${ex([RR], 7)}<b>3</b><span>vermelhas</span></div><div>${ex([N(4)], 7)}<b>3</b><span>amarelas</span></div><p>por grupo · tampinhas de garrafa PET, lisas por cima</p></div>
-  <ul class="steps"><li><b>Azuis:</b> recorte as setas brancas abaixo e cole uma em cada tampinha, bem no meio.</li>
-  <li><b>Vermelhas:</b> cole um <b>R</b> branco em cada uma.</li>
-  <li><b>Amarelas:</b> escreva os números de 2 a 9 com caneta preta permanente, grandes e em pé.</li>
-  <li>Imprima esta página em papel branco. Fita adesiva transparente por cima deixa o adesivo mais durável.</li></ul>
-  <div class="molds"><svg viewBox="0 0 186 120" width="186mm" height="120mm">
-  ${Array.from({ length: 12 }, (_, i) => { const x = 15.5 + (i % 6) * 31, y = 16 + Math.floor(i / 6) * 31; return `<circle cx="${x}" cy="${y}" r="13.5" fill="${C.blue}" opacity=".18"/><path d="${arrowPath}" transform="translate(${x},${y}) scale(1.05)" fill="#fff" stroke="#000" stroke-width=".35"/>`; }).join('')}
-  ${Array.from({ length: 6 }, (_, i) => { const x = 15.5 + i * 31, y = 16 + 2 * 31; return `<circle cx="${x}" cy="${y}" r="13.5" fill="${C.red}" opacity=".18"/><text x="${x}" y="${y + 7}" font-size="21" text-anchor="middle" fill="none" stroke="#000" stroke-width=".7" font-family="Fredoka" font-weight="700">R</text><text x="${x}" y="${y + 7}" font-size="21" text-anchor="middle" fill="#fff" font-family="Fredoka" font-weight="700">R</text>`; }).join('')}
-  <text x="93" y="112" font-size="3.6" text-anchor="middle" fill="#777" font-family="Nunito">Recorte pela linha preta. O círculo colorido mostra o tamanho da tampinha.</text></svg></div></section>`;
+  <div class="need"><div>${plain(`<path d="${arrowPath}" transform="scale(.62)" fill="#111"/>`)}<b>12</b><span>setas</span></div><div>${plain('<text y="4.1" font-size="11.5" text-anchor="middle" fill="#111" font-family="Fredoka" font-weight="700">R</text>')}<b>3</b><span>letras R</span></div><div>${plain('<text y="4.1" font-size="11.5" text-anchor="middle" fill="#111" font-family="Fredoka" font-weight="700">4</text>')}<b>3</b><span>números</span></div><p>por grupo · tampinhas de garrafa PET de <b class="any">qualquer cor</b>, lisas por cima</p></div>
+  <ul class="steps"><li>Recorte os círculos e cole um em cada tampinha, bem no meio. A cor da tampinha não importa: o aplicativo lê só o desenho.</li>
+  <li>Os números vão de 2 a 9: use o que a fase pedir e guarde os outros.</li>
+  <li>Prefere desenhar? Use caneta <b>escura em tampinha clara</b> e caneta <b>branca em tampinha escura</b>, com traço grosso.</li>
+  <li>Fita adesiva transparente por cima deixa o adesivo mais durável.</li></ul>
+  <div class="molds"><svg viewBox="0 0 186 116" width="186mm" height="116mm">
+  ${Array.from({ length: 12 }, (_, i) => label(i, 0, `<path d="${arrowPath}" transform="scale(.98)" fill="#111"/>`)).join('')}
+  ${['R', 'R', 'R', 'R', 2, 3, 4, 5, 6, 7, 8, 9].map((t, i) => label(12 + i, 0, letter(t))).join('')}</svg></div>
+  <div class="anyc"><svg viewBox="0 0 186 26" width="186mm" height="26mm">${[['#e2342f', 'A'], ['#f4f4f2', 'A'], ['#23262d', 'R'], ['#2e9e5b', 2], ['#f6c01e', 'A'], ['#2f7fe6', 'R']].map(([c, t], i) => `<g transform="translate(${15.5 + i * 31},13)"><circle cy="1.1" r="11.4" fill="#000" opacity=".16"/><circle r="11.4" fill="${c}" stroke="#000" stroke-opacity=".28" stroke-width=".4"/><circle r="8.7" fill="#fff"/><g transform="scale(.7) rotate(${t === 'A' ? [0, 90, 0, 0, 180, 0][i] : 0})">${t === 'A' ? `<path d="${arrowPath}" transform="scale(.98)" fill="#111"/>` : letter(t)}</g></g>`).join('')}</svg><p>Todas estas funcionam.</p></div></section>`;
 const divider = (w, txt, sample) => `<section class="page divider" style="--w:${WC[w].c};--wd:${WC[w].d}">${logoHTML('md w')}<div class="dn">Mundo ${w + 1}</div><div class="dt">${W[w].name}</div><p>${txt}</p><div class="samp">${sample}</div></section>`;
 function key() {
   const rows = [];
@@ -236,9 +240,10 @@ body{margin:0;font-family:Nunito,sans-serif;color:${C.ink};-webkit-print-color-a
 .exrow{display:flex;align-items:center;gap:3mm;flex-wrap:nowrap}.eq{font-family:Fredoka;font-size:9mm;font-weight:700}
 .starrow{display:flex;gap:5mm}.starrow>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:1mm;background:#fff8df;border-radius:4mm;padding:2.5mm}.starrow span{font-family:Fredoka;font-weight:600;font-size:4.8mm}
 .teacher{margin-top:auto;border-top:.4mm solid #d6dbe3;padding-top:2.5mm;font-size:3.5mm;color:${C.muted};line-height:1.4}.teacher b{color:${C.ink};font-size:3.8mm}.teacher ol{margin:1mm 0;padding-left:5mm}.teacher p{margin:1mm 0 0;font-size:3.5mm}
-.need{display:flex;align-items:center;gap:6mm;background:#f4f6fa;border-radius:6mm;padding:3mm 6mm;flex-wrap:wrap}.need>div{display:flex;align-items:center;gap:2mm}.need b{font-family:Fredoka;font-size:10mm}.need span{font-family:Fredoka;font-weight:600;font-size:5.4mm}.need p{margin:0;width:100%;font-size:4mm;color:${C.muted};font-weight:700}
+.need{display:flex;align-items:center;gap:6mm;background:#f4f6fa;border-radius:6mm;padding:3mm 6mm;flex-wrap:wrap}.need>div{display:flex;align-items:center;gap:2mm}.need b{font-family:Fredoka;font-size:10mm}.need span{font-family:Fredoka;font-weight:600;font-size:5.4mm}.any{font-size:inherit!important;color:${C.ink}}.need p{margin:0;width:100%;font-size:4.2mm;color:${C.muted};font-weight:700}
 .text li{font-size:4.3mm;line-height:1.45}.steps{padding-left:6mm;margin:4mm 0 1mm}.steps li{margin-bottom:1.4mm}
 .molds{display:flex;justify-content:center;margin-top:4mm}
+.anyc{margin-top:auto;text-align:center;border-top:.3mm solid #e3e6ec;padding-top:4mm}.anyc p{margin:1mm 0 0;font-family:Fredoka;font-weight:600;font-size:4.6mm;color:${C.muted}}
 .divider{justify-content:center;align-items:center;text-align:center;gap:4mm;background:var(--w);color:#fff;padding:20mm}
 .dn{font-family:Fredoka;font-weight:600;font-size:14mm;opacity:.92;margin-top:16mm}.dt{font-family:Fredoka;font-weight:700;font-size:28mm;line-height:1}
 .divider p{font-family:Fredoka;font-weight:600;font-size:7.5mm;max-width:160mm;line-height:1.3;margin:4mm 0}

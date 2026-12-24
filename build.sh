@@ -6,22 +6,40 @@ SRC=${1:-../cubo/index.html}
 python3 - "$SRC" <<'PY'
 import sys
 s=open(sys.argv[1],encoding='utf-8').read()
-head='''<meta name="theme-color" content="#2f7fe6">
+SITE='https://alejandroprojects1.github.io/tampou/'
+head=f'''<meta name="theme-color" content="#f1f2f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14171c" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Tampou! Programação com tampinhas de garrafa: monte o programa na apostila e confira com a câmera do celular.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta property="og:title" content="Tampou!">
+<link rel="canonical" href="{SITE}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="{SITE}">
+<meta property="og:title" content="Tampou! Programação com tampinhas">
 <meta property="og:description" content="Monte o programa com tampinhas de garrafa na apostila e confira com a câmera do celular.">
-<meta property="og:image" content="icon-512.png">
+<meta property="og:image" content="{SITE}compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 '''
 s=s.replace('<title>Tampou!</title>','<title>Tampou!</title>\n'+head,1)
 foot='''<script>
-// só no site: guarda o app para abrir sem internet e mostra o link da apostila
+// só no site: guarda o app para abrir sem internet
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-(()=>{const f=document.querySelector('.hfoot');if(f)f.insertAdjacentHTML('afterbegin','<a class="btn" href="apostila-tampou.pdf" download style="margin:0 auto 12px;display:flex;width:max-content;text-decoration:none;color:var(--ink)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Baixar a apostila (PDF)</a>')})();
 </script>
 </body>'''
+# botões da apostila (só no site: o artefato não tem o PDF)
+SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>'
+A='href="apostila-tampou.pdf" download'
+def troca(a,b):
+    global s
+    assert s.count(a)==1,(s.count(a),a)
+    s=s.replace(a,b)
+troca('<button class="hlink" type="button" id="hhelp">',f'<a class="hlink" {A}>Apostila</a><button class="hlink" type="button" id="hhelp">')
+troca('id="hgo"></button></div>',f'id="hgo"></button><a class="btn big alt" {A}>{SVG}Apostila em PDF</a></div>')
+troca('<!--apostila-->',f'<a class="btn big" {A}>{SVG}Baixar a apostila</a>')
 s=s.replace('</body>',foot,1)
 open('index.html','w',encoding='utf-8').write(s)
 PY
