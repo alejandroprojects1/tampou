@@ -4,7 +4,8 @@
 
 - **Tampinha com seta**: anda uma casa na direção da seta (direções absolutas: a seta para cima sempre leva ao alto da folha).
 - **Tampinha R + tampinha com número**: repete o trecho até o próximo **R**, que fecha a repetição.
-- **Mundo 1 (Sequência)** e **Mundo 2 (Repetição)**, com 50 fases cada. Todas as fases têm obstáculos.
+- **Tampinha F** (só na tela): faz tudo o que está na caixinha da função, que tem 6 lugares próprios.
+- **Mundo 1 (Sequência)**, **Mundo 2 (Repetição)** e **Mundo 3 (Função)**, com 50 fases cada. Todas as fases têm obstáculos. O Mundo 3 é só na tela, por enquanto.
 
 ## Jogar na tela
 
@@ -13,7 +14,9 @@
 3. Para tirar uma tampinha, solte fora da folha. Para pôr uma no meio, solte entre duas. O botão de desfazer volta um passo.
 4. Toque em **Rolar!**. Se der errado, a tampinha com problema fica marcada e é só arrumar ali mesmo.
 
-As bolinhas da meta contam as tampinhas usadas, e a faixa amarela mostra o trecho que se repete. As fases são as mesmas da apostila.
+As bolinhas da meta contam as tampinhas usadas, e a faixa amarela mostra o trecho que se repete. As fases dos Mundos 1 e 2 são as mesmas da apostila.
+
+No **Mundo 3**, a folha ganha uma caixinha verde: o estudante monta a função ali dentro e chama com a **F** no programa. As fases 1 a 4 trazem a função pronta; da 5 em diante, ele monta. A partir da 29, cabe repetição dentro da função e, no fim, a F dentro da repetição. A meta soma as tampinhas do programa e da função, e nenhuma fase alcança a meta sem usar a F.
 
 ## Como usar em sala, com a apostila
 
@@ -36,7 +39,8 @@ A leitura da câmera e da foto acontece no próprio aparelho: nenhuma imagem é 
 | `index.html` | O aplicativo (um arquivo só, usa three.js r128) |
 | `apostila-tampou.pdf` | Apostila com as 100 fases, capa, como jogar, adesivos das tampinhas e gabarito |
 | `gerador/` | Scripts que geram a apostila a partir das fases do jogo |
-| `testes/` | Testes do jogo na tela: arrastar com mouse e dedo, e as 100 fases em 14 tamanhos de tela |
+| `gerador/mundo3/` | Programas em C++ que criaram as fases do Mundo 3 e provam que a meta é o menor código encontrado |
+| `testes/` | Testes do jogo na tela: arrastar com mouse e dedo, a caixinha da função, e as 150 fases em 14 tamanhos de tela |
 | `leitor/` | Scripts que treinam e testam o leitor de tampinhas |
 | `imagens/` | Cena 3D (Blender) das imagens do site, dos ícones e da apostila |
 | `build.sh` | Monta o `index.html` do site a partir do arquivo do aplicativo |
