@@ -1,4 +1,4 @@
-import sys;from tampinhas import *
+import sys,os;from tampinhas import *
 LV=json.load(open(B+'../gerador/fases.json'));PAGES=sorted(glob.glob(B+'paginas/p-*.jpg'))
 def pagefile(w,i):n=5+i if w==0 else 56+i;return B+f'paginas/p-{n:03d}.jpg'
 MM=130/25.4

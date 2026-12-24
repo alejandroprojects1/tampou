@@ -1,14 +1,15 @@
 import jax,jax.numpy as jnp,optax,numpy as np,glob,sys,json,base64,time
 from functools import partial
-EP=int(sys.argv[1]) if len(sys.argv)>1 else 14;C1,C2,C3,DN=14,24,28,44
+EP=int(sys.argv[1]) if len(sys.argv)>1 else 14;C1,C2,C3,DN=20,32,40,56
 X=[];Y=[]
 for f in sorted(glob.glob('dados/tr*.npz')):
     d=np.load(f);X.append(d['x']);Y.append(d['y'])
 X=np.concatenate(X);Y=np.concatenate(Y).astype(np.int32)
 import os
-FT=len(sys.argv)>2
-if FT:
-    k=np.random.default_rng(int(sys.argv[3]) if len(sys.argv)>3 else 5).random(len(Y))<float(sys.argv[2]);X,Y=X[k],Y[k];mb=sorted(glob.glob('dados/colhido*.bin'));MX=[np.fromfile(f,np.uint8).reshape(-1,3,24,24) for f in mb];MY=[np.fromfile(f[:-3]+'y',np.uint8).astype(np.int32) for f in mb];MX=np.concatenate(MX);MY=np.concatenate(MY);hv=np.arange(len(MY))%12==0;HX,HY=MX[hv],MY[hv];MX,MY=MX[~hv],MY[~hv];X=np.concatenate([X]+[MX]*3);Y=np.concatenate([Y]+[MY]*3)
+RP=int(os.environ.get('RP','2'))
+FT=len(sys.argv)>2 and sys.argv[2]!='0'
+if 1:
+    k=np.random.default_rng(int(sys.argv[3]) if len(sys.argv)>3 else 5).random(len(Y))<(float(sys.argv[2]) if FT else 1);X,Y=X[k],Y[k];mb=sorted(glob.glob('dados/colhido*.bin'));MX=[np.fromfile(f,np.uint8).reshape(-1,3,28,28) for f in mb];MY=[np.fromfile(f[:-3]+'y',np.uint8).astype(np.int32) for f in mb];MX=np.concatenate(MX);MY=np.concatenate(MY);hv=np.arange(len(MY))%12==0;HX,HY=MX[hv],MY[hv];MX,MY=MX[~hv],MY[~hv];X=np.concatenate([X]+[MX]*RP);Y=np.concatenate([Y]+[MY]*RP)
 
 rng=np.random.default_rng(0);p=rng.permutation(len(Y));X,Y=X[p],Y[p];nv=4000;XV,YV=X[:nv],Y[:nv];X,Y=X[nv:],Y[nv:]
 print(len(Y),np.bincount(Y),flush=True)
@@ -32,7 +33,7 @@ def aug(x,y):
         for dx in(-1,0,1):
             m=(s[:,0]==dy)&(s[:,1]==dx)
             if dy or dx:out[m]=np.roll(out[m],(dy,dx),(2,3))
-    out=out.astype(np.float32)/255;out*=rng.uniform(.75,1.1,(len(y),3,1,1)).astype(np.float32);out+=rng.normal(0,.03,out.shape).astype(np.float32);return np.clip(out,0,1),yy
+    out=out.astype(np.float32)/255;out*=rng.uniform(.75,1.1,(len(y),3,1,1)).astype(np.float32);out[:,2]*=np.where(rng.random(len(y))<.3,rng.random(len(y)),1).astype(np.float32)[:,None,None];out+=rng.normal(0,.03,out.shape).astype(np.float32);return np.clip(out,0,1),yy
 def loss(P,x,y,k):
     z=net(P,x,k);t=optax.smooth_labels(jax.nn.one_hot(y,15),.04);return (optax.softmax_cross_entropy(z,t)*cw[y]).mean()+1e-5*sum((a**2).sum() for a in P)
 P=init(jax.random.PRNGKey(1))
@@ -48,11 +49,11 @@ for e in range(EP):
     t=time.time();p=rng.permutation(len(Y));L=0
     for i in range(st):
         j=p[i*BS:(i+1)*BS];x,y=aug(X[j],Y[j]);key,k=jax.random.split(key);P,S,l=stepf(P,S,x,y,k);L+=float(l)
-    z=np.array(f(P,XV.astype(np.float32)/255));pr=z.argmax(1);print(e,round(L/st,4),'val',round((pr==YV).mean(),4),'s/ nada',round((pr==YV)[YV!=14].mean(),4),round(time.time()-t,1),*([] if not FT else ['colhidos',round(float((np.array(f(P,HX.astype(np.float32)/255)).argmax(1)==HY).mean()),4)]),flush=True)
+    z=np.array(f(P,XV.astype(np.float32)/255));pr=z.argmax(1);print(e,round(L/st,4),'val',round((pr==YV).mean(),4),'s/ nada',round((pr==YV)[YV!=14].mean(),4),round(time.time()-t,1),*([] if 0 else ['colhidos',round(float((np.array(f(P,HX.astype(np.float32)/255)).argmax(1)==HY).mean()),4)]),flush=True)
 # int8 por camada
 b=b'';ls=[]
 for a in P:
     a=np.array(a);s=float(np.abs(a).max()/127) or 1e-6;q=np.clip(np.round(a/s),-127,127).astype(np.int8);b+=q.tobytes();ls.append([list(a.shape),float(f'{s:.6g}')])
-json.dump({'l':ls,'b':base64.b64encode(b).decode()},open('pesos.json','w'));Q=[];o=0
+json.dump({'l':ls,'b':base64.b64encode(b).decode()},open(os.environ.get('SAIDA','pesos.json'),'w'));Q=[];o=0
 for sh,s in ls:n=int(np.prod(sh));Q.append(jnp.array(np.frombuffer(b[o:o+n],np.int8).astype(np.float32)*s).reshape(sh));o+=n
 pr=np.array(f(Q,XV.astype(np.float32)/255)).argmax(1);print('int8 val',(pr==YV).mean(),'bytes',len(b));M=np.zeros((15,15),int);np.add.at(M,(YV,pr),1);print(M)

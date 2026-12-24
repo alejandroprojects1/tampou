@@ -86,11 +86,24 @@ def capColor(t,style,rnd):
     if t['t']=='A':return j(*rnd.choice([(215,.8,.8),(205,.8,.85)])) if style!='eva' else j(*rnd.choice([(152,.62,.48),(215,.75,.75),(125,.55,.6)]))
     if t['t']=='R':return j(358,.85,.8)
     return j(47,.85,.96)
+NEU=[(0,0,.93),(45,.06,.93),(0,0,.86),(0,0,.93),(210,.05,.62),(0,0,.45),(0,0,.12),(220,.12,.17),(0,0,.09),(40,.18,.72)]
+INKS=[(.06,.06,.08),(.06,.06,.08),(.06,.06,.08),(.08,.14,.55),(.12,.25,.75),(.72,.08,.1),(.05,.4,.18),(.96,.96,.94),(.96,.96,.94),(.96,.96,.94),(.95,.82,.2),(.4,.1,.5)]
+NOVOS=('branca','cinza','preta','livre','papel')
+def corLivre(style,rnd):
+    j=lambda h,s,v:hsv2rgb(h+rnd.uniform(-7,7),np.clip(s+rnd.uniform(-.05,.05),0,1),np.clip(v+rnd.uniform(-.06,.05),0,1))
+    if style=='branca':return j(*rnd.choice(NEU[:4]))
+    if style=='cinza':return j(0,rnd.uniform(0,.08),rnd.uniform(.35,.75))
+    if style=='preta':return j(rnd.uniform(0,360),rnd.uniform(0,.2),rnd.uniform(.06,.24))
+    q=rnd.random()
+    return j(*rnd.choice(NEU)) if q<.45 else hsv2rgb(rnd.uniform(0,360),rnd.uniform(.15,.95),rnd.uniform(.2,.97))
+def tinta(col,rnd):
+    Y=lambda c:float(np.dot(c,[.3,.59,.11]));a=Y(col);o=[i for i in INKS if abs(Y(i)-a)>.3 or (abs(Y(i)-a)>.18 and np.abs(np.array(i)-col).max()>.5)]
+    return np.array(rnd.choice(o or [INKS[0] if a>.5 else INKS[7]]),np.float32)
 def cap(t,S,rnd,style='pet',split='train',rot=0):
     """RGBA float (0..1) de uma tampinha de diâmetro ~S; style: pet, caneta, eva, verde, mix"""
     yy,xx=np.mgrid[0:S,0:S].astype(np.float32);u=(xx+.5)/S*2-1;v=(yy+.5)/S*2-1;rr=np.hypot(u,v);th=np.arctan2(v,u)
     aa=lambda d:np.clip(d*S/2+.5,0,1)
-    col=capColor(t,style,rnd);eva=style in('eva','verde') or (style=='mix' and rnd.random()<.6)
+    novo=style in NOVOS;col=corLivre(style,rnd) if novo else capColor(t,style,rnd);eva=style in('eva','verde') or (style=='mix' and rnd.random()<.6) or (novo and style!='papel' and rnd.random()<.3)
     out=np.zeros((S,S,4),np.float32)
     body=col if not eva else hsv2rgb(*rnd.choice(BODY))
     R=.97;ridge=.94+.06*np.cos(th*60)
@@ -101,12 +114,19 @@ def cap(t,S,rnd,style='pet',split='train',rot=0):
         face=np.clip(col*tx[...,None],0,1);out[...,:3]=out[...,:3]*(1-a)+face*a;hand=True
     else:
         a=aa(rnd.uniform(.86,.9)-rr)[...,None];face=np.clip(col*(1.02-.1*(u+v)*.5)[...,None],0,1);out[...,:3]=out[...,:3]*(1-a)+face*a
-        hand=style in('caneta','mix') and rnd.random()<.8
+        hand=(style in('caneta','mix') and rnd.random()<.8) or (novo and rnd.random()<.75)
     m=symbol(t,S,rnd,split,hand,rot);Y=col@np.array([.3,.59,.11])
     if eva or (hand and (t['t']=='N' or Y>.55 or rnd.random()<.5)):ink=np.array([.07,.07,.08])*rnd.uniform(.6,1.8)
     elif t['t']=='N' and Y>.45:ink=np.array([.1,.1,.11])
     else:ink=np.array([.96,.96,.94])*rnd.uniform(.9,1.03)
     inkn=1-(.12*np.abs(cv2.GaussianBlur(np.random.normal(0,1,(S,S)).astype(np.float32),(0,0),S/50))*4 if hand else 0)
+    if novo:
+        ink=tinta(col,rnd)*rnd.uniform(.9,1.1)
+        if style=='papel': # rodela de papel colada, com o desenho nela
+            pr=rnd.uniform(.66,.86);k=rnd.randint(2,5);ph=rnd.uniform(0,6.3);ox,oy=rnd.uniform(-.05,.05),rnd.uniform(-.05,.05);r2=np.hypot(u-ox,v-oy)
+            if rnd.random()<.8:a=aa(pr*(1+.02*np.cos(k*th+ph))-r2)[...,None]
+            else:a=(np.maximum(np.abs(u-ox),np.abs(v-oy))<pr*.75).astype(np.float32)[...,None]
+            pc=hsv2rgb(rnd.uniform(0,360),rnd.choice([0,0,0,.1,.5]),rnd.uniform(.88,.98));out[...,:3]=out[...,:3]*(1-a)+pc*a;ink=tinta(pc,rnd);m=warpMask(m,rnd,0,pr*.95,ox/2,oy/2,.01)
     m=m*(rr<.93);mm=np.clip(m*inkn,0,1)[...,None];out[...,:3]=out[...,:3]*(1-mm)+np.clip(ink,0,1)*mm
     if not eva and rnd.random()<.65: # brilho do plástico
         gx,gy=rnd.uniform(-.5,.5),rnd.uniform(-.6,.3);sg=rnd.uniform(.08,.25);gl=np.exp(-(((u-gx)/sg)**2+((v-gy)/(sg*rnd.uniform(.4,1)))**2))*rnd.uniform(.2,.85)
